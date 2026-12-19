@@ -71,7 +71,10 @@ test("hover, atraso, fixar, exclusividade e teclado", async ({ page }) => {
 test("galeria e modal com retorno de foco", async ({ page }) => {
   await capture(page);
   const dialog = page.getByRole("dialog");
-  await page.getByRole("button", { name: "Próxima imagem" }).click();
+  await page
+    .locator("#papelaria")
+    .getByRole("button", { name: "Próxima imagem" })
+    .click();
   const slide = page.getByRole("button", { name: "Ampliar portfolio" });
   await slide.click();
   await expect(dialog).toBeVisible();

@@ -19,8 +19,8 @@ export const projects: Project[] = [
       "Stationery Store Management System",
     ),
     category: tr(
-      "Back-end / Full Stack / Projeto profissional",
-      "Back-end / Full Stack / Professional project",
+      "Back-end / Projeto profissional",
+      "Back-end / Professional project",
     ),
     tech: [
       "Python",
@@ -111,6 +111,71 @@ export const projects: Project[] = [
       tr("Acesso ao cardápio por QR Code", "Menu access via QR code"),
       tr("Upload de imagens", "Image uploads"),
       tr("Integração com banco de dados", "Database integration"),
+    ],
+    images: [
+      {
+        src: "/images/projects/cardapiu/01-inicio.webp",
+        alt: tr(
+          "Página inicial do Cardapiu para restaurantes",
+          "Cardapiu landing page for restaurants",
+        ),
+      },
+      {
+        src: "/images/projects/cardapiu/02-catalogo.webp",
+        alt: tr(
+          "Busca e catálogo de restaurantes em destaque",
+          "Search and featured restaurant listings",
+        ),
+      },
+      {
+        src: "/images/projects/cardapiu/03-mesa.webp",
+        alt: tr(
+          "Cardápio do Brasa do Mucuripe com a mesa 04 selecionada",
+          "Brasa do Mucuripe menu with table 04 selected",
+        ),
+      },
+      {
+        src: "/images/projects/cardapiu/04-celular.webp",
+        alt: tr(
+          "No celular, o cliente escolhe a mesa, adiciona um prato e confere o pedido",
+          "Mobile views of table selection, dish details and checkout",
+        ),
+      },
+      {
+        src: "/images/projects/cardapiu/05-carrinho.webp",
+        alt: tr(
+          "Carrinho com três pratos e confirmação do pedido na mesa",
+          "Cart with three dishes and dine-in order confirmation",
+        ),
+      },
+      {
+        src: "/images/projects/cardapiu/06-atendimento.webp",
+        alt: tr(
+          "Configuração do delivery e cadastro de mesas no perfil do restaurante",
+          "Delivery settings and table management in the restaurant profile",
+        ),
+      },
+      {
+        src: "/images/projects/cardapiu/07-editor.webp",
+        alt: tr(
+          "Editor de cardápio com prévia do modelo Bistrô",
+          "Menu editor with a preview of the Bistro template",
+        ),
+      },
+      {
+        src: "/images/projects/cardapiu/08-comanda.webp",
+        alt: tr(
+          "Comanda digital com pedidos pendentes e em preparo",
+          "Digital order board showing pending orders and dishes in preparation",
+        ),
+      },
+      {
+        src: "/images/projects/cardapiu/09-vendas.webp",
+        alt: tr(
+          "Estatísticas de demonstração com faturamento, ticket médio e vendas por restaurante",
+          "Sample dashboard with revenue, average order value and sales by restaurant",
+        ),
+      },
     ],
     githubUrl: profile.github + "/Plataforma_Cardapio_Digital",
   },
