@@ -1,31 +1,113 @@
-import { useContext } from "react";
 import { useEffect, useRef, useState } from "react";
-import { motion, MotionConfigContext } from "motion/react";
-import { ExternalLink } from "lucide-react";
+import { useReducedMotion } from "motion/react";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  CodeXml,
+  ExternalLink,
+  NotebookPen,
+  Smartphone,
+  Utensils,
+  X,
+} from "lucide-react";
 import { projects, imagesFor, type Project } from "../../data/projects";
 import { ui, sections } from "../../data/ui";
 import { useLanguage } from "../../state";
 import { Title, Badges } from "../Common";
 import { Carousel } from "./Carousel";
-function valid(url?: string) {
+
+const covers: Record<string, typeof CodeXml> = {
+  papelaria: NotebookPen,
+  "portal-solicitacoes": ClipboardList,
+  cardapiu: Utensils,
+  "cardapiu-mobile": Smartphone,
+};
+
+function ProjectCard({
+  project,
+  onOpen,
+}: {
+  project: Project;
+  onOpen: (slide: number) => void;
+}) {
+  const l = useLanguage();
+  const images = imagesFor(project);
+  const Cover = covers[project.id] ?? CodeXml;
+  const reduced = useReducedMotion();
+  const [preview, setPreview] = useState(false);
+  const [frame, setFrame] = useState(0);
+  const delay = useRef<number>(0);
+  const count = images.length || 1 + Math.min(3, project.tech.length);
+
+  useEffect(() => () => clearTimeout(delay.current), []);
+  useEffect(() => {
+    if (!preview || reduced || count < 2) return;
+    const timer = window.setInterval(
+      () => setFrame((i) => (i + 1) % count),
+      2200,
+    );
+    return () => clearInterval(timer);
+  }, [count, preview, reduced]);
+
+  function stop() {
+    clearTimeout(delay.current);
+    setPreview(false);
+    setFrame(0);
+  }
+
   return (
-    !!url &&
-    URL.canParse(url) &&
-    ["https:", "http:"].includes(new URL(url).protocol)
+    <article className="project">
+      <h3>
+        <button
+          id={"trigger-" + project.id}
+          className="project-card"
+          aria-haspopup="dialog"
+          data-preview={preview}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse")
+              delay.current = window.setTimeout(() => setPreview(true), 220);
+          }}
+          onPointerLeave={stop}
+          onPointerCancel={stop}
+          onClick={() => {
+            stop();
+            onOpen(images.length ? frame : 0);
+          }}
+        >
+          <span className="project-preview" aria-hidden="true">
+            {images.length ? (
+              <img loading="lazy" src={images[frame].src} alt="" />
+            ) : frame ? (
+              <Badges items={[project.tech[frame - 1]]} />
+            ) : (
+              <Cover size={48} />
+            )}
+          </span>
+          <span className="project-category">{project.category[l]}</span>
+          <span className="project-title">{project.title[l]}</span>
+          <span className="project-link">
+            {ui.details[l]} <ArrowUpRight size={18} />
+          </span>
+        </button>
+      </h3>
+    </article>
   );
 }
-function Details({ project: p }: { project: Project }) {
-  const l = useLanguage(),
-    images = imagesFor(p);
+
+function Details({ project: p, slide }: { project: Project; slide: number }) {
+  const l = useLanguage();
+  const images = imagesFor(p);
   return (
-    <div className="inside">
-      {images.length ? (
-        <Carousel images={images} vertical={p.vertical} />
-      ) : (
-        <div className="cover">{p.title[l]}</div>
-      )}
+    <div className="inside" id={p.id}>
       <em>{p.category[l]}</em>
+      <h3 id="project-title">{p.title[l]}</h3>
+      {images.length > 0 && (
+        <Carousel images={images} vertical={p.vertical} initial={slide} />
+      )}
       <p>{p.description[l]}</p>
+      <Badges items={p.tech} />
       <h4>{ui.features[l]}</h4>
       <ul>
         {p.features.map((t) => (
@@ -39,7 +121,9 @@ function Details({ project: p }: { project: Project }) {
         ] as const
       ).map(
         ([url, name]) =>
-          valid(url) && (
+          url &&
+          URL.canParse(url) &&
+          ["https:", "http:"].includes(new URL(url).protocol) && (
             <a
               className="btn mr-2"
               key={name}
@@ -55,112 +139,92 @@ function Details({ project: p }: { project: Project }) {
     </div>
   );
 }
-type Active = { id: string; pinned: boolean } | null;
+
 export function Projects() {
-  const l = useLanguage(),
-    [active, set] = useState<Active>(null),
-    timer = useRef<number>(0);
-  const { reducedMotion } = useContext(MotionConfigContext);
-  const cancel = () => clearTimeout(timer.current);
-  useEffect(() => {
-    function escape(e: KeyboardEvent) {
-      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
-        cancel();
-        if (
-          active &&
-          document.getElementById(active.id)?.contains(document.activeElement)
-        )
-          document.getElementById("trigger-" + active.id)?.focus();
-        set(null);
-      }
-    }
-    document.addEventListener("keydown", escape);
-    return () => {
-      cancel();
-      document.removeEventListener("keydown", escape);
-    };
-  }, [active]);
+  const l = useLanguage();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [active, setActive] = useState<{ index: number; slide: number } | null>(
+    null,
+  );
+
+  function change(index: number, slide = 0) {
+    setActive({ index: (index + projects.length) % projects.length, slide });
+    const modal = dialog.current!;
+    if (!modal.open) modal.showModal();
+    modal.scrollTop = 0;
+  }
+
   return (
     <section id="projetos" className="wrap block-section">
       <Title text={sections.projetos[l]} />
       <p>{ui.projects[l]}</p>
       <div className="projects">
-        {projects.map((p) => {
-          const id = p.id,
-            open = active?.id === id;
-          return (
-            <article
-              className="panel project"
-              key={id}
-              data-open={open}
-              onPointerEnter={(e) => {
-                if (
-                  e.pointerType === "mouse" &&
-                  !(active?.pinned || document.querySelector("dialog[open]"))
-                ) {
-                  cancel();
-                  set({ id, pinned: false });
-                }
-              }}
-              onPointerLeave={() => {
-                if (open && !active.pinned) {
-                  cancel();
-                  timer.current = window.setTimeout(() => {
-                    if (
-                      !document.querySelector("dialog[open]") &&
-                      !document
-                        .getElementById(id)
-                        ?.contains(document.activeElement)
-                    )
-                      set((current) =>
-                        current?.id === id && !current.pinned ? null : current,
-                      );
-                  }, 300);
-                }
-              }}
-              onFocus={(e) => {
-                if (e.target.closest(".inside")) {
-                  cancel();
-                  set({ id, pinned: true });
-                }
-              }}
-            >
-              <h3>
-                <button
-                  id={"trigger-" + id}
-                  aria-expanded={open}
-                  aria-controls={id}
-                  aria-pressed={open && active.pinned}
-                  onClick={() => {
-                    cancel();
-                    set(open && active.pinned ? null : { id, pinned: true });
-                  }}
-                >
-                  {p.title[l]}
-                  <Badges items={p.tech} />
-                </button>
-              </h3>
-              <motion.div
-                id={id}
-                inert={!open}
-                className="expand"
-                initial={false}
-                animate={{
-                  height: open ? "auto" : 0,
-                  opacity: open ? 1 : 0,
-                  y: open ? 0 : -5,
-                }}
-                transition={{
-                  duration: reducedMotion === "always" ? 0 : 0.36,
-                  ease: [0.3, 0, 0.2, 1],
-                }}
-              >
-                <Details project={p} />
-              </motion.div>
-            </article>
-          );
-        })}
+        {projects.map((p, i) => (
+          <ProjectCard
+            project={p}
+            key={p.id}
+            onOpen={(slide) => change(i, slide)}
+          />
+        ))}
       </div>
+      <dialog
+        className="project-dialog"
+        ref={dialog}
+        aria-labelledby="project-title"
+        onClose={(event) => {
+          if (event.target === event.currentTarget) setActive(null);
+        }}
+        onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          if (
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom
+          )
+            event.currentTarget.close();
+        }}
+      >
+        <div className="project-tools">
+          {projects.length > 1 && (
+            <>
+              <button
+                className="icon"
+                aria-label={ui.prevProject[l]}
+                onClick={() => active && change(active.index - 1)}
+              >
+                <ChevronLeft />
+              </button>
+              <span aria-live="polite">
+                {sections.projetos[l]} · {(active?.index ?? 0) + 1} /{" "}
+                {projects.length}
+              </span>
+              <button
+                className="icon"
+                aria-label={ui.nextProject[l]}
+                onClick={() => active && change(active.index + 1)}
+              >
+                <ChevronRight />
+              </button>
+            </>
+          )}
+          <button
+            className="icon ml-auto"
+            aria-label={ui.close[l]}
+            onClick={() => dialog.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        {active && (
+          <Details
+            key={active.index}
+            project={projects[active.index]}
+            slide={active.slide}
+          />
+        )}
+      </dialog>
     </section>
   );
 }
