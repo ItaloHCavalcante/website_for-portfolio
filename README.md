@@ -1,4 +1,4 @@
-# Portfólio de Italo Henrique
+# Portfólio
 
 Aplicação de página única em português brasileiro e inglês. O topo contém apenas o seletor de idioma. Os botões da apresentação levam a Projetos e Contato. Os dados, as fontes e as imagens ficam no próprio projeto. A hospedagem requer somente arquivos estáticos.
 
