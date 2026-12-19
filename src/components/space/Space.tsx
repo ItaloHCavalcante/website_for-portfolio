@@ -8,7 +8,7 @@ export function Space() {
             src={profile.photo}
             alt={profile.name}
             fetchPriority="high"
-            className="size-full rounded-[20%] object-cover"
+            className="size-full rounded-full object-cover"
           />
         ) : (
           <span className="mark">IH</span>

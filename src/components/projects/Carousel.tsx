@@ -9,16 +9,19 @@ import { useLanguage } from "../../state";
 export function Carousel({
   images,
   vertical,
+  initial = 0,
 }: {
   images: NonNullable<Project["images"]>;
   vertical?: boolean;
+  initial?: number;
 }) {
   const l = useLanguage(),
-    [index, set] = useState(0),
+    [index, set] = useState(initial),
     dialog = useRef<HTMLDialogElement>(null),
     slides = useRef<HTMLDivElement>(null);
   const { reducedMotion } = useContext(MotionConfigContext);
   const [ref, api] = useEmblaCarousel({
+    startIndex: initial,
     loop: images.length > 1,
     duration: reducedMotion === "always" ? 0 : 22,
   });

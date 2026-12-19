@@ -45,7 +45,9 @@ O Vite lê os diretórios ao iniciar e ao gerar a versão de produção. **Reini
 | Cardapiu                        | `cardapiu/`                               |
 | Cardapiu Mobile                 | `cardapiu-mobile/`                        |
 
-Sem capturas, o card expandido mostra uma capa espacial. Uma única imagem dispensa as setas. Com várias imagens, o Embla permite arrastar, deslizar, usar as setas do teclado ou selecionar indicadores. Clique em uma imagem para ampliá-la. Escape fecha o diálogo e devolve o foco à galeria. No desktop, passar o cursor revela um projeto. Clique no cabeçalho para fixá-lo e clique novamente ou use Escape para recolher. Em telas sensíveis ao toque, toque no cabeçalho.
+Os projetos aparecem em colunas independentes. Manter o cursor sobre um projeto inicia a prévia. Sem capturas, a capa alterna entre um ícone do projeto e suas tecnologias. A preferência por movimento reduzido desativa a rotação automática.
+
+Clique, toque ou use Enter para abrir os detalhes. As setas no topo alternam entre projetos. Na galeria, use as setas, os indicadores ou arraste as imagens. Selecione uma imagem para ampliar. Escape fecha primeiro a ampliação e depois os detalhes.
 
 ## Novo projeto
 

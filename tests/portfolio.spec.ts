@@ -35,42 +35,56 @@ test("idioma, navegação, preferência e contato", async ({ page, context }) =>
     page.evaluate(() => navigator.clipboard.readText()),
   ).resolves.toBe("italohenriquecavalcante@hotmail.com");
 });
-test("hover, atraso, fixar, exclusividade e teclado", async ({ page }) => {
-  await page.route("**/src/data/projects.ts*", async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({
-      response,
-      body: (await response.text()) + "\nprojects[0].images=[]",
-    });
-  });
+test("prévia não abre detalhes nem desloca os outros projetos", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const a = page.locator("#trigger-papelaria"),
-    b = page.locator("#trigger-portal-solicitacoes");
-  await expect(page.locator("#papelaria")).not.toBeVisible();
-  await a.hover();
-  await expect(a).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator("#papelaria .cover")).toBeVisible();
-  await expect(page.locator("#papelaria a")).toHaveCount(0);
-  await page.mouse.move(5, 300);
-  await page.waitForTimeout(110);
-  await expect(a).toHaveAttribute("aria-expanded", "true");
-  await expect(a).toHaveAttribute("aria-expanded", "false");
-  await a.click();
-  await b.hover();
-  await expect(a).toHaveAttribute("aria-pressed", "true");
-  await b.click();
-  await expect(a).toHaveAttribute("aria-expanded", "false");
-  await expect(b).toHaveAttribute("aria-expanded", "true");
+  const card = page.locator("#trigger-cardapiu");
+  const other = page.locator("#trigger-cardapiu-mobile");
+  await card.scrollIntoViewIfNeeded();
+  const position = await other.boundingBox();
+  await card.hover();
+  await page.mouse.move(1, 1);
+  await page.waitForTimeout(300);
+  await expect(card).toHaveAttribute("data-preview", "false");
+  await card.hover();
+  await expect(card).toHaveAttribute("data-preview", "true");
+  await expect(card.locator("img")).toHaveAttribute("src", /02-catalogo/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await other.boundingBox()).toEqual(position);
+  await card.click();
+  await expect(
+    page.locator('#cardapiu .slide[aria-hidden="false"] img'),
+  ).toHaveAttribute("src", /02-catalogo/);
+  await page.getByRole("button", { name: "Próximo projeto" }).click();
+  await expect(page.locator("#cardapiu-mobile")).toBeVisible();
+  await page.getByRole("button", { name: "Projeto anterior" }).click();
+  await expect(page.locator("#cardapiu")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(b).toHaveAttribute("aria-expanded", "false");
-  await b.press("Enter");
-  await expect(b).toHaveAttribute("aria-expanded", "true");
-  await b.press("Space");
-  await expect(b).toHaveAttribute("aria-expanded", "false");
+  await expect(card).toBeFocused();
+});
+test("detalhes por teclado e prévia com movimento reduzido", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const card = page.locator("#trigger-papelaria");
+  await card.hover();
+  await expect(card).toHaveAttribute("data-preview", "true");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await card.press("Enter");
+  await expect(page.locator("#papelaria")).toBeVisible();
+  await expect(page.locator("#papelaria a")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(card).toBeFocused();
+  await card.press("Space");
+  await expect(page.locator("#papelaria")).toBeVisible();
+  await page.getByRole("button", { name: "Fechar" }).click();
+  await expect(card).toBeFocused();
 });
 test("galeria e modal com retorno de foco", async ({ page }) => {
   await capture(page);
-  const dialog = page.getByRole("dialog");
+  const dialog = page.locator(".gallery dialog");
   await page
     .locator("#papelaria")
     .getByRole("button", { name: "Próxima imagem" })
@@ -89,10 +103,7 @@ test("galeria e modal com retorno de foco", async ({ page }) => {
   await expect(dialog).not.toBeVisible();
   await slide.click();
   await dialog.getByRole("button", { name: "Fechar" }).click();
-  await expect(page.locator("#trigger-papelaria")).toHaveAttribute(
-    "aria-expanded",
-    "true",
-  );
+  await expect(page.locator("#papelaria")).toBeVisible();
 });
 test("imagem única", async ({ page }) => {
   await capture(page, 1);
@@ -130,12 +141,20 @@ for (const width of [320, 375, 390, 768, 1024, 1366, 1440, 1920]) {
       await page.locator('#inicio a[href="#projetos"]').tap();
       const card = page.locator("#trigger-papelaria");
       await card.tap();
-      await expect(card).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator("#papelaria")).toBeVisible();
+      await page.getByRole("button", { name: "Próximo projeto" }).tap();
+      await page.getByRole("button", { name: "Próximo projeto" }).tap();
+      await expect(page.locator("#cardapiu .gallery")).toBeVisible();
+      expect(
+        await page
+          .locator(".project-dialog")
+          .evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBe(width);
-      await card.tap();
-      await expect(card).toHaveAttribute("aria-expanded", "false");
+      await page.getByRole("button", { name: "Fechar" }).tap();
+      await expect(page.locator(".project-dialog")).not.toBeVisible();
     });
   });
 }
@@ -151,7 +170,7 @@ test("arraste no carrossel", async ({ page }) => {
   await page.mouse.move(box.x + 0.1 * box.width, y, { steps: 12 });
   await page.mouse.up();
   await expect(gallery.locator(".controls:visible span")).toHaveText("2 / 2");
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(page.locator(".gallery dialog")).not.toBeVisible();
 });
 test("ordem das seções e atalho para contato direto", async ({ page }) => {
   await page.goto("/");
