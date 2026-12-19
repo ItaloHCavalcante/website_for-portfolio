@@ -14,8 +14,8 @@ export const profile = {
   photo: __photo__,
   cv: "/curriculo/Curriculo_Italo_Henrique.pdf",
   intro: tr(
-    "Sou desenvolvedor com foco em back-end e estudante do 6º período de Ciência da Computação no UNIPÊ. Tenho experiência no desenvolvimento de APIs REST, integração de sistemas, automação de tarefas e containerização de aplicações. Trabalho principalmente com Python, Django, Java e Spring Boot, além de desenvolver aplicações Full Stack com React.",
-    "I’m a back-end developer and a sixth-semester Computer Science student at UNIPÊ. I have experience building REST APIs, integrating systems, automating tasks and containerizing applications. I work mainly with Python, Django, Java and Spring Boot, and build full-stack applications with React.",
+    "Desenvolvedor com foco em back-end e estudante de Ciência da Computação. Tenho experiência no desenvolvimento de APIs REST, integração de sistemas, automação de tarefas e containerização de aplicações. Trabalho principalmente com Python, Django, Java e Spring Boot, além de desenvolver aplicações Full Stack com React.",
+    "Back-end developer and a Computer Science student. I have experience building REST APIs, integrating systems, automating tasks and containerizing applications. I work mainly with Python, Django, Java and Spring Boot, and build full-stack applications with React.",
   ),
   about: [
     tr(
