@@ -58,7 +58,14 @@ export const projects: Project[] = [
     tech: [
       "Java",
       "Spring Boot",
+      "Spring Security",
+      "Spring Data JPA",
+      "Spring Mail",
+      "Gmail SMTP",
       "React",
+      "Vite",
+      "Tailwind CSS",
+      "Axios",
       "PostgreSQL",
       "Docker",
       "Docker Compose",
@@ -70,7 +77,18 @@ export const projects: Project[] = [
       "Full-stack application centralizing internal requests, with separate microservices for authentication and request management.",
     ),
     features: [
-      tr("Autenticação de usuários", "User authentication"),
+      tr(
+        "Autenticação em dois fatores (2FA) com senha e código de uso único enviado por e-mail",
+        "Two-factor authentication (2FA) with a password and a one-time code sent by email",
+      ),
+      tr(
+        "Opção de confiar no navegador por 15 dias sem repetir a verificação por e-mail",
+        "Option to trust the browser for 15 days and skip email verification",
+      ),
+      tr(
+        "Aviso por e-mail ao solicitante quando o operador envia ou altera uma resposta",
+        "Email notifications to the requester when an operator posts or updates a reply",
+      ),
       tr("Gerenciamento de solicitações", "Request management"),
       tr(
         "Separação de responsabilidades entre serviços",
@@ -85,6 +103,57 @@ export const projects: Project[] = [
         "Execução dos serviços com Docker Compose",
         "Services running with Docker Compose",
       ),
+    ],
+    images: [
+      {
+        src: "/images/projects/portal-solicitacoes/01-login.webp",
+        alt: tr(
+          "Acesso ao portal com e-mail corporativo e senha",
+          "Portal sign-in with a work email and password",
+        ),
+      },
+      {
+        src: "/images/projects/portal-solicitacoes/02-verificacao.webp",
+        alt: tr(
+          "Verificação do código de seis dígitos com opção de confiar no dispositivo por 15 dias",
+          "Six-digit code verification with an option to trust the device for 15 days",
+        ),
+      },
+      {
+        src: "/images/projects/portal-solicitacoes/03-solicitacoes.webp",
+        alt: tr(
+          "Solicitações do usuário com filtros por categoria, status e período",
+          "User requests with category, status and date filters",
+        ),
+      },
+      {
+        src: "/images/projects/portal-solicitacoes/04-atendimento.webp",
+        alt: tr(
+          "Operador responde a um pedido de acesso à pasta compartilhada",
+          "Operator replying to a request for access to a shared folder",
+        ),
+      },
+      {
+        src: "/images/projects/portal-solicitacoes/05-notificacao.webp",
+        alt: tr(
+          "Fila de atendimento com confirmação do envio do aviso por e-mail",
+          "Request queue confirming that an email notification was sent",
+        ),
+      },
+      {
+        src: "/images/projects/portal-solicitacoes/06-indicadores.webp",
+        alt: tr(
+          "Painel com gráfico mensal de atendimentos, taxa de resolução e solicitações por categoria",
+          "Dashboard with monthly request volume, resolution rate and requests by category",
+        ),
+      },
+      {
+        src: "/images/projects/portal-solicitacoes/07-concluidos.webp",
+        alt: tr(
+          "Gráfico semanal de atendimentos concluídos por data de conclusão",
+          "Weekly chart of completed requests grouped by completion date",
+        ),
+      },
     ],
     githubUrl: profile.github + "/bit-Portal-Solicitacoes-Internas",
   },
